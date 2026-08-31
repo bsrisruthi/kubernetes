@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mail
+
+spec:
+  replicas: 2
+  serviceName: "stateful-nginx"
+
+  selector:
+    matchLabels:
+      app: stateful-nginx
+
+  template:
+    metadata:
+      labels:
+        app: stateful-nginx
+
+    spec:
+      initContainers:
+        - name: setup
+          image: alpine:3.22
+          command:
+            - /bin/sh
+            - -c
+            - echo $(hostname) >> /work-dir/index.html
+          volumeMounts:
+            - name: my-volume
+              mountPath: /work-dir
+
+      containers:
+        - name: nginx
+          image: nginx:mainline
+          ports:
+            - containerPort: 80
+              name: nginx
+          volumeMounts:
+            - name: my-volume
+              mountPath: /usr/share/nginx/html
+
+  volumeClaimTemplates:
+    - metadata:
+        name: my-volume
+      spec:
+        accessModes:
+          - ReadWriteMany
+        resources:
+          requests:
+            storage: 1Gi
