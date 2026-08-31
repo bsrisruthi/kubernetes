@@ -1,0 +1,14 @@
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+	ignorecase = true
+	precomposeunicode = true
+[remote "origin"]
+	url = https://github.tools.sap/cloud-curriculum/exercise-code-java.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
+[branch "cloud-platforms"]
+	remote = origin
+	merge = refs/heads/cloud-platforms
+	vscode-merge-base = origin/wrongbranch

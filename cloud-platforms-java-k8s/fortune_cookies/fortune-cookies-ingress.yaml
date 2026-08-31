@@ -1,0 +1,25 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fortune-cookies
+  labels:
+    component: fortune-cookies
+    module: app
+spec:
+  rules:
+  - host: fortune-cookies-0037.ingress.blrcw35.k8s-train.shoot.canary.k8s-hana.ondemand.com
+    http:
+      paths: 
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: fortune-cookies
+            port:
+              name: http
+
+  tls:
+    - hosts:
+      - fortune-cookies-0037.ingress.blrcw35.k8s-train.shoot.canary.k8s-hana.ondemand.com
+      secretName: tls-secret

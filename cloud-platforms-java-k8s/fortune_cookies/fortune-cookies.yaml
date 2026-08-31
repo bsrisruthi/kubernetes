@@ -1,0 +1,48 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fortune-cookies
+  labels:
+    component: fortune-cookies
+    module: app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      component: fortune-cookies
+      module: app
+  template:
+    metadata:
+      labels:
+        component: fortune-cookies
+        module: app
+    spec:
+      imagePullSecrets:
+      - name: training-registry
+      containers:
+      - name: app
+        image: h.ingress.blrcw35.k8s-train.shoot.canary.k8s-hana.ondemand.com/training/fortune-cookies-0037:0037
+        ports:
+        - containerPort: 8080
+          name: app-port
+        env:
+        - name: "SPRING_DATASOURCE_URL"
+          valueFrom:
+            configMapKeyRef:
+                name: app-configmap
+                key: SPRING_DATASOURCE_URL
+
+        - name: "SPRING_DATASOURCE_PASSWORD"
+          valueFrom:
+            secretKeyRef:
+                name: db-credentials
+                key: db_password
+
+        - name: SPRING_DATASOURCE_USERNAME
+          value: postgres
+        resources:
+          limits:
+            memory: 1Gi
+          requests:
+            memory: 800Mi

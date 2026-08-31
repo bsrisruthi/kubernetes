@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: deploy-ingress
+  name: deploy-ingress
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: deploy-ingress
+  template:
+    metadata:
+      labels:
+        app: deploy-ingress
+    spec:
+      containers:
+        - image: nginx:latest
+          name: nginx
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "HelloWorld!" > /work-dir/index.html
+              nginx -g "daemon off;"
+          resources: {}
+          volumeMounts:
+            - name: index-html
+              mountPath: /work-dir
+
+      volumes:
+        - name: index-html
+          emptyDir: {}

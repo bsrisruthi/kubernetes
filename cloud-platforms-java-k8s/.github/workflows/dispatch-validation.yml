@@ -1,0 +1,11 @@
+name: Remote Dispatch
+
+on:
+  push:
+    branches:
+      - "[a-zA-Z]?[0-9]*"
+
+jobs:
+  dispatch-to-validation-repo:
+    uses: cloud-curriculum/dispatch-validation/.github/workflows/dispatch-validation.yml@main
+    secrets: inherit

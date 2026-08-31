@@ -1,0 +1,63 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: app-access
+  labels:
+    component: fortune-cookies
+    module: app
+spec:
+  podSelector:
+    matchLabels:
+      component: fortune-cookies
+      module: app
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          gardener.cloud/purpose: kube-system
+      podSelector:
+        matchLabels:
+          app: nginx-ingress
+          component: controller
+          origin: gardener
+  egress:
+  # allow traffic to the postgres database
+  - to:
+    - podSelector:
+        matchLabels:
+          component: fortune-cookies
+          module: db
+    ports:
+    - port: 5432
+      protocol: TCP
+  # allow traffic to core DNS pods running in kube-system namespace
+  - to:
+    - podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+      namespaceSelector:
+        matchLabels:
+          gardener.cloud/purpose: kube-system
+    ports:
+    - port: 8053
+      protocol: UDP
+    - port: 8053
+      protocol: TCP
+  # allow traffic to node-local-dns pods (host network, so also allow via ipBlock)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          gardener.cloud/purpose: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: node-local-dns
+    - ipBlock:
+        cidr: 0.0.0.0/0
+    ports:
+    - port: 53
+      protocol: UDP
+    - port: 53
+      protocol: TCP
