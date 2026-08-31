@@ -1,0 +1,14 @@
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-basic-auth
+spec:
+  selector:
+    app: auth-nginx # fill in on which Pod label to select
+  type: LoadBalancer
+  ports:
+  - name: http
+    port: 80 # fill in on which port the LoadBalancer should listen
+    protocol: TCP
+    targetPort: 80 # fill in which port on the Pod to target
